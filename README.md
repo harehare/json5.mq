@@ -1,4 +1,4 @@
-# json5.mq
+<h1 align="center">json5.mq</h1>
 
 A [JSON5](https://spec.json5.org/) parser implemented as an [mq](https://github.com/harehare/mq) module.
 

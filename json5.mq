@@ -10,7 +10,7 @@ def _j5_hex_digit(c):
 end
 
 def _j5_hex_to_int(hex):
-  fold(to_array(downcase(hex)), 0, fn(acc, c): acc * 16 + _j5_hex_digit(c);)
+  fold(to_array(downcase(hex)), 0, ->(acc, c): acc * 16 + _j5_hex_digit(c);)
 end
 
 def _j5_unescape(s):
@@ -19,32 +19,32 @@ def _j5_unescape(s):
   | let n = len(s)
   | let _ = while (i < n):
       if (s[i] != "\\"):
-        do result = result + s[i] | i += 1 | result end
+        do result = result + s[i] | i += 1 | result;
       elif (i + 1 >= n):
         error("json5: unexpected end of escape sequence")
       elif (s[i + 1] == "n"):
-        do result = result + "\n" | i += 2 | result end
+        do result = result + "\n" | i += 2 | result;
       elif (s[i + 1] == "r"):
-        do result = result + "\r" | i += 2 | result end
+        do result = result + "\r" | i += 2 | result;
       elif (s[i + 1] == "t"):
-        do result = result + "\t" | i += 2 | result end
+        do result = result + "\t" | i += 2 | result;
       elif (s[i + 1] == "b"):
-        do result = result + implode([8]) | i += 2 | result end
+        do result = result + implode([8]) | i += 2 | result;
       elif (s[i + 1] == "f"):
-        do result = result + implode([12]) | i += 2 | result end
+        do result = result + implode([12]) | i += 2 | result;
       elif (s[i + 1] == "\\"):
-        do result = result + "\\" | i += 2 | result end
+        do result = result + "\\" | i += 2 | result;
       elif (s[i + 1] == "\""):
-        do result = result + "\"" | i += 2 | result end
+        do result = result + "\"" | i += 2 | result;
       elif (s[i + 1] == "'"):
-        do result = result + "'" | i += 2 | result end
+        do result = result + "'" | i += 2 | result;
       elif (s[i + 1] == "/"):
-        do result = result + "/" | i += 2 | result end
+        do result = result + "/" | i += 2 | result;
       elif (s[i + 1] == "0"):
-        do result = result + implode([0]) | i += 2 | result end
+        do result = result + implode([0]) | i += 2 | result;
       elif (s[i + 1] == "u" && i + 5 <= n):
         do
-          let hex = s[i + 2 : i + 6]
+          let hex = s[i + 2:i + 6]
           | let cp = _j5_hex_to_int(hex)
           | result = result + implode([cp])
           | i += 6
@@ -52,7 +52,7 @@ def _j5_unescape(s):
         end
       elif (s[i + 1] == "x" && i + 3 <= n):
         do
-          let hex = s[i + 2 : i + 4]
+          let hex = s[i + 2:i + 4]
           | let cp = _j5_hex_to_int(hex)
           | result = result + implode([cp])
           | i += 4
@@ -67,7 +67,7 @@ def _j5_unescape(s):
           | result
         end
       else:
-        do result = result + s[i + 1] | i += 2 | result end
+        do result = result + s[i + 1] | i += 2 | result;
     end
   | result
 end
@@ -90,23 +90,23 @@ def _j5_lex(s):
           do
             pos += 2
             | let _ = while (pos + 1 < n && not(s[pos] == "*" && s[pos + 1] == "/")):
-                pos += 1
-              end
+                          pos += 1
+                        end
             | pos += 2
             | tokens
           end
         elif (c == "{"):
-          do tokens += [{"t": "lb"}] | pos += 1 | tokens end
+          do tokens += [{"t": "lb"}] | pos += 1 | tokens;
         elif (c == "}"):
-          do tokens += [{"t": "rb"}] | pos += 1 | tokens end
+          do tokens += [{"t": "rb"}] | pos += 1 | tokens;
         elif (c == "["):
-          do tokens += [{"t": "ls"}] | pos += 1 | tokens end
+          do tokens += [{"t": "ls"}] | pos += 1 | tokens;
         elif (c == "]"):
-          do tokens += [{"t": "rs"}] | pos += 1 | tokens end
+          do tokens += [{"t": "rs"}] | pos += 1 | tokens;
         elif (c == ":"):
-          do tokens += [{"t": "col"}] | pos += 1 | tokens end
+          do tokens += [{"t": "col"}] | pos += 1 | tokens;
         elif (c == ","):
-          do tokens += [{"t": "com"}] | pos += 1 | tokens end
+          do tokens += [{"t": "com"}] | pos += 1 | tokens;
         elif (c == "\"" || c == "'"):
           do
             let q = c
@@ -114,18 +114,18 @@ def _j5_lex(s):
             | var str_done = false
             | pos += 1
             | let _ = while (pos < n && !str_done):
-                if (s[pos] == q):
-                  do str_done = true | str_buf end
-                elif (s[pos] == "\\"):
-                  do
-                    let nc = if (pos + 1 < n): s[pos + 1] else: ""
-                    | str_buf = str_buf + "\\" + nc
-                    | pos += if (pos + 1 < n): 2 else: 1
-                    | str_buf
-                  end
-                else:
-                  do str_buf = str_buf + s[pos] | pos += 1 | str_buf end
-              end
+                          if (s[pos] == q):
+                            do str_done = true | str_buf end
+                          elif (s[pos] == "\\"):
+                            do
+                              let nc = if (pos + 1 < n): s[pos + 1] else: ""
+                              | str_buf = str_buf + "\\" + nc
+                              | pos += if (pos + 1 < n): 2 else: 1
+                              | str_buf
+                            end
+                          else:
+                            do str_buf = str_buf + s[pos] | pos += 1 | str_buf end
+                        end
             | pos += 1
             | tokens += [{"t": "str", "v": _j5_unescape(str_buf)}]
             | tokens
@@ -230,7 +230,7 @@ def _j5_parse_array(tokens, pos):
       let tok = _j5_peek(tokens, cur)
       | let tt = _j5_tok_type(tok)
       | if (tt == "rs"):
-          do done = true | arr end
+          do done = true | arr;
         elif (tt == "eof"):
           error("json5: unexpected end of input in array")
         else:
@@ -241,7 +241,7 @@ def _j5_parse_array(tokens, pos):
             | let tok2 = _j5_peek(tokens, cur)
             | let tt2 = _j5_tok_type(tok2)
             | if (tt2 == "com"):
-                do cur += 1 | arr end
+                do cur += 1 | arr;
               elif (tt2 == "rs"):
                 arr
               else:
@@ -291,3 +291,4 @@ def json5_parse(input):
             r[1]
       end
 end
+

@@ -1,9 +1,0 @@
-{
-  "permissions": {
-    "allow": [
-      "Read(//Users/harehare/git/mq/crates/mq-lang/modules/**)",
-      "Read(//Users/harehare/git/mq/**)",
-      "Bash(git -C /Users/harehare/git/json5.mq log --oneline)"
-    ]
-  }
-}
