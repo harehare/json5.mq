@@ -137,7 +137,7 @@ def _j5_lex(s):
             | let has_sign = starts_with(m, "-") || starts_with(m, "+")
             | let hex_part = if (has_sign): slice(m, 3, len(m)) else: slice(m, 2, len(m))
             | let num = if (neg): 0 - _j5_hex_to_int(hex_part) else: _j5_hex_to_int(hex_part)
-            | tokens += [{"t": "num", "v": num}]
+            | tokens += [{"t": "num", "v": to_string(num)}]
             | pos += len(m)
             | tokens
           end
@@ -145,17 +145,17 @@ def _j5_lex(s):
           do
             let m = first(regex_match(slice(s, pos, n), "^[+-]?(?:Infinity|NaN)"))
             | let dm = downcase(m)
-            | let num = if (dm == "nan"): to_number("NaN")
-                        elif (dm == "infinity" || dm == "+infinity"): to_number("inf")
-                        else: to_number("-inf")
-            | tokens += [{"t": "num", "v": num}]
+            | let num_str = if (dm == "nan"): "nan"
+                        elif (dm == "infinity" || dm == "+infinity"): "inf"
+                        else: "-inf"
+            | tokens += [{"t": "num", "v": num_str}]
             | pos += len(m)
             | tokens
           end
         elif (is_regex_match(slice(s, pos, n), "^[+-]?(?:[0-9]*\\.[0-9]+|[0-9]+\\.[0-9]*|[0-9]+)(?:[eE][+-]?[0-9]+)?")):
           do
             let m = first(regex_match(slice(s, pos, n), "^[+-]?(?:[0-9]*\\.[0-9]+|[0-9]+\\.[0-9]*|[0-9]+)(?:[eE][+-]?[0-9]+)?"))
-            | tokens += [{"t": "num", "v": to_number(m)}]
+            | tokens += [{"t": "num", "v": m}]
             | pos += len(m)
             | tokens
           end
@@ -260,7 +260,7 @@ def _j5_parse_value(tokens, pos):
   | if (tt == "str"):
       [pos + 1, tok["v"]]
     elif (tt == "num"):
-      [pos + 1, tok["v"]]
+      [pos + 1, to_number(tok["v"])]
     elif (tt == "id" && tok["v"] == "true"):
       [pos + 1, true]
     elif (tt == "id" && tok["v"] == "false"):
@@ -291,4 +291,3 @@ def json5_parse(input):
             r[1]
       end
 end
-
