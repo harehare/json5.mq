@@ -1,0 +1,310 @@
+include "test"
+| include "json5"
+|
+
+# -- String Tests --
+
+def test_parse_double_quoted_string():
+  let result = json5_parse("\"hello\"")
+  | assert_eq(result, "hello")
+end
+
+def test_parse_single_quoted_string():
+  let result = json5_parse("'hello'")
+  | assert_eq(result, "hello")
+end
+
+def test_parse_empty_string():
+  let result = json5_parse("\"\"")
+  | assert_eq(result, "")
+end
+
+def test_parse_string_with_escape_n():
+  let result = json5_parse("\"line1\\nline2\"")
+  | assert_eq(result, "line1\nline2")
+end
+
+def test_parse_string_with_escape_t():
+  let result = json5_parse("\"col1\\tcol2\"")
+  | assert_eq(result, "col1\tcol2")
+end
+
+def test_parse_string_with_escape_r():
+  let result = json5_parse("\"a\\rb\"")
+  | assert_eq(result, "a\rb")
+end
+
+def test_parse_string_with_escaped_backslash():
+  let result = json5_parse("\"a\\\\b\"")
+  | assert_eq(result, "a\\b")
+end
+
+def test_parse_string_with_escaped_quote():
+  let result = json5_parse("\"say \\\"hi\\\"\"")
+  | assert_eq(result, "say \"hi\"")
+end
+
+def test_parse_string_with_escaped_single_quote():
+  let result = json5_parse("'it\\'s'")
+  | assert_eq(result, "it's")
+end
+
+def test_parse_string_with_unicode_escape():
+  let result = json5_parse("\"\\u0041\"")
+  | assert_eq(result, "A")
+end
+
+def test_parse_string_with_hex_escape():
+  let result = json5_parse("\"\\x41\"")
+  | assert_eq(result, "A")
+end
+
+def test_parse_string_with_null_escape():
+  let result = json5_parse("\"a\\0b\"")
+  | assert_eq(len(result), 3)
+end
+
+# -- Number Tests --
+
+def test_parse_integer():
+  let result = json5_parse("42")
+  | assert_eq(result, 42)
+end
+
+def test_parse_negative_integer():
+  let result = json5_parse("-7")
+  | assert_eq(result, -7)
+end
+
+def test_parse_positive_sign():
+  let result = json5_parse("+3")
+  | assert_eq(result, 3)
+end
+
+def test_parse_float():
+  let result = json5_parse("3.14")
+  | assert_eq(result, 3.14)
+end
+
+def test_parse_float_leading_dot():
+  let result = json5_parse(".5")
+  | assert_eq(result, 0.5)
+end
+
+def test_parse_float_trailing_dot():
+  let result = json5_parse("1.")
+  | assert_eq(result, 1)
+end
+
+def test_parse_exponent():
+  let result = json5_parse("1e2")
+  | assert_eq(result, 100)
+end
+
+def test_parse_negative_exponent():
+  let result = json5_parse("1e-1")
+  | assert_eq(result, 0.1)
+end
+
+def test_parse_hex_number():
+  let result = json5_parse("0xFF")
+  | assert_eq(result, 255)
+end
+
+def test_parse_hex_lowercase():
+  let result = json5_parse("0xff")
+  | assert_eq(result, 255)
+end
+
+def test_parse_hex_negative():
+  let result = json5_parse("-0x10")
+  | assert_eq(result, -16)
+end
+
+def test_parse_infinity():
+  let result = json5_parse("Infinity")
+  | assert(result > 1e300)
+end
+
+def test_parse_negative_infinity():
+  let result = json5_parse("-Infinity")
+  | assert(result < -1e300)
+end
+
+def test_parse_nan():
+  let result = json5_parse("NaN")
+  | assert(result != result)
+end
+
+# -- Boolean and Null Tests --
+
+def test_parse_true():
+  let result = json5_parse("true")
+  | assert_eq(result, true)
+end
+
+def test_parse_false():
+  let result = json5_parse("false")
+  | assert_eq(result, false)
+end
+
+def test_parse_null():
+  let result = json5_parse("null")
+  | assert_none(result)
+end
+
+# -- Array Tests --
+
+def test_parse_empty_array():
+  let result = json5_parse("[]")
+  | assert_eq(result, [])
+end
+
+def test_parse_simple_array():
+  let result = json5_parse("[1, 2, 3]")
+  | assert_eq(result, [1, 2, 3])
+end
+
+def test_parse_mixed_array():
+  let result = json5_parse("[1, \"two\", true, null]")
+  | assert_eq(len(result), 4)
+  | assert_eq(result[0], 1)
+  | assert_eq(result[1], "two")
+  | assert_eq(result[2], true)
+  | assert_none(result[3])
+end
+
+def test_parse_array_trailing_comma():
+  let result = json5_parse("[1, 2, 3,]")
+  | assert_eq(result, [1, 2, 3])
+end
+
+def test_parse_nested_array():
+  let result = json5_parse("[[1, 2], [3, 4]]")
+  | assert_eq(result[0], [1, 2])
+  | assert_eq(result[1], [3, 4])
+end
+
+# -- Object Tests --
+
+def test_parse_empty_object():
+  let result = json5_parse("{}")
+  | assert_eq(result, dict())
+end
+
+def test_parse_simple_object():
+  let result = json5_parse("{\"a\": 1, \"b\": 2}")
+  | assert_eq(result["a"], 1)
+  | assert_eq(result["b"], 2)
+end
+
+def test_parse_object_unquoted_key():
+  let result = json5_parse("{name: \"Alice\", age: 30}")
+  | assert_eq(result["name"], "Alice")
+  | assert_eq(result["age"], 30)
+end
+
+def test_parse_object_single_quoted_key():
+  let result = json5_parse("{'key': 'value'}")
+  | assert_eq(result["key"], "value")
+end
+
+def test_parse_object_trailing_comma():
+  let result = json5_parse("{\"x\": 1,}")
+  | assert_eq(result["x"], 1)
+end
+
+def test_parse_nested_object():
+  let result = json5_parse("{\"outer\": {\"inner\": 42}}")
+  | assert_eq(result["outer"]["inner"], 42)
+end
+
+def test_parse_object_mixed_values():
+  let result = json5_parse("{a: 1, b: \"hello\", c: true, d: null, e: [1,2]}")
+  | assert_eq(result["a"], 1)
+  | assert_eq(result["b"], "hello")
+  | assert_eq(result["c"], true)
+  | assert_none(result["d"])
+  | assert_eq(result["e"], [1, 2])
+end
+
+# -- Comment Tests --
+
+def test_parse_line_comment():
+  let result = json5_parse("// comment\n42")
+  | assert_eq(result, 42)
+end
+
+def test_parse_inline_line_comment():
+  let result = json5_parse("{a: 1 // comment\n}")
+  | assert_eq(result["a"], 1)
+end
+
+def test_parse_block_comment():
+  let result = json5_parse("/* block comment */ 42")
+  | assert_eq(result, 42)
+end
+
+def test_parse_block_comment_in_object():
+  let result = json5_parse("{/* comment */a: 1}")
+  | assert_eq(result["a"], 1)
+end
+
+# -- Whitespace Tests --
+
+def test_parse_with_whitespace():
+  let result = json5_parse("  {  \"a\"  :  1  }  ")
+  | assert_eq(result["a"], 1)
+end
+
+def test_parse_with_newlines():
+  let result = json5_parse("{\n  a: 1,\n  b: 2\n}")
+  | assert_eq(result["a"], 1)
+  | assert_eq(result["b"], 2)
+end
+
+# -- Helper Function Tests --
+
+def test_hex_to_int():
+  let result = _j5_hex_to_int("ff")
+  | assert_eq(result, 255)
+
+  | let result2 = _j5_hex_to_int("10")
+  | assert_eq(result2, 16)
+
+  | let result3 = _j5_hex_to_int("0")
+  | assert_eq(result3, 0)
+end
+
+def test_unescape_plain():
+  let result = _j5_unescape("hello")
+  | assert_eq(result, "hello")
+end
+
+def test_unescape_newline():
+  let result = _j5_unescape("a\\nb")
+  | assert_eq(result, "a\nb")
+end
+
+def test_unescape_unicode():
+  let result = _j5_unescape("\\u0041")
+  | assert_eq(result, "A")
+end
+
+# -- Complex Tests --
+
+def test_parse_realistic_config():
+  let input = "{// app config\nname: 'myapp', version: '1.0.0', debug: false, port: 8080, tags: ['web', 'api'],}"
+  | let result = json5_parse(input)
+  | assert_eq(result["name"], "myapp")
+  | assert_eq(result["version"], "1.0.0")
+  | assert_eq(result["debug"], false)
+  | assert_eq(result["port"], 8080)
+  | assert_eq(len(result["tags"]), 2)
+end
+
+def test_parse_deeply_nested():
+  let input = "{a: {b: {c: {d: 42}}}}"
+  | let result = json5_parse(input)
+  | assert_eq(result["a"]["b"]["c"]["d"], 42)
+end
