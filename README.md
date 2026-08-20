@@ -22,16 +22,16 @@ cp json5.mq ~/.local/mq/config/
 
 ### HTTP Import (no local installation needed)
 
-If `mq` was built with the `http-import` feature, you can import directly from GitHub without any local setup:
+If `mq` was built with the `http-import` feature, you can import directly from GitHub without any local setup. This requires the `--allow-http-import` flag, which is disabled by default:
 
 ```sh
-mq -I raw 'import "github.com/harehare/json5.mq" | json5::json5_parse(.) | ."host"' config.json5
+mq --allow-http-import -I raw 'import "github.com/harehare/json5.mq" | json5::json5_parse(.) | ."host"' config.json5
 ```
 
 Pin to a specific release with `@vX.Y.Z`:
 
 ```sh
-mq -I raw 'import "github.com/harehare/json5.mq@v1.0.0" | json5::json5_parse(.)' config.json5
+mq --allow-http-import -I raw 'import "github.com/harehare/json5.mq@v1.0.0" | json5::json5_parse(.)' config.json5
 ```
 
 ## Usage
