@@ -20,6 +20,20 @@ Copy `json5.mq` to your mq module directory, or place it anywhere and reference 
 cp json5.mq ~/.local/mq/config/
 ```
 
+### HTTP Import (no local installation needed)
+
+HTTP imports are disabled by default; pass `--allow-http-import` to import directly from GitHub without any local setup:
+
+```sh
+mq --allow-http-import -I raw 'import "github.com/harehare/json5.mq" | json5::json5_parse(.)' config.json5
+```
+
+Pin to a specific release with `@vX.Y.Z`:
+
+```sh
+mq --allow-http-import -I raw 'import "github.com/harehare/json5.mq@v0.1.0" | json5::json5_parse(.)' config.json5
+```
+
 ## Usage
 
 ```sh
