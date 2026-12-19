@@ -254,13 +254,20 @@ def _j5_parse_array(tokens, pos):
       error("json5: expected ']'")
 end
 
+def _j5_number(text):
+  if (text == "inf"): pow(10, 999)
+  elif (text == "-inf"): 0 - pow(10, 999)
+  elif (text == "nan"): pow(10, 999) - pow(10, 999)
+  else: to_number(text)
+end
+
 def _j5_parse_value(tokens, pos):
   let tok = _j5_peek(tokens, pos)
   | let tt = _j5_tok_type(tok)
   | if (tt == "str"):
       [pos + 1, tok["v"]]
     elif (tt == "num"):
-      [pos + 1, to_number(tok["v"])]
+      [pos + 1, _j5_number(tok["v"])]
     elif (tt == "id" && tok["v"] == "true"):
       [pos + 1, true]
     elif (tt == "id" && tok["v"] == "false"):
